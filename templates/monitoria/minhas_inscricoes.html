@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Minhas Inscrições - Sistema de Monitoria{% endblock %}
+
+{% block content %}
+<h1 style="display: inline-flex; align-items: center; gap: 10px;">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 11l3 3L22 4"></path>
+        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+    </svg>
+    Minhas Inscrições
+</h1>
+
+{% if inscricoes %}
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Disciplina</th>
+                    <th>Monitoria</th>
+                    <th>Monitor</th>
+                    <th>Data</th>
+                    <th>Horário</th>
+                    <th>Local</th>
+                    <th>Inscrito em</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inscricao in inscricoes %}
+                <tr>
+                    <td>{{ inscricao.monitoria.disciplina.codigo }}</td>
+                    <td>{{ inscricao.monitoria.titulo }}</td>
+                    <td>{{ inscricao.monitoria.monitor.get_full_name }}</td>
+                    <td>{{ inscricao.monitoria.data|date:"d/m/Y" }}</td>
+                    <td>{{ inscricao.monitoria.horario_inicio|time:"H:i" }} - {{ inscricao.monitoria.horario_fim|time:"H:i" }}</td>
+                    <td>{{ inscricao.monitoria.local }}</td>
+                    <td>{{ inscricao.data_inscricao|date:"d/m/Y H:i" }}</td>
+                    <td>
+                        <a href="{% url 'monitoria_detalhe' inscricao.monitoria.pk %}" class="btn btn-sm btn-secondary">Ver</a>
+                        <a href="{% url 'inscricao_cancelar' inscricao.pk %}" class="btn btn-sm btn-danger">Cancelar</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="card">
+        <p class="text-center">Você não está inscrito em nenhuma monitoria.</p>
+        <p class="text-center"><a href="{% url 'monitoria_lista' %}" class="btn btn-primary">Ver monitorias disponíveis</a></p>
+    </div>
+{% endif %}
+{% endblock %}

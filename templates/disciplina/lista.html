@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Disciplinas - Sistema de Monitoria{% endblock %}
+
+{% block content %}
+<h1 style="display: inline-flex; align-items: center; gap: 10px;">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+    </svg>
+    Disciplinas
+</h1>
+
+<div class="mb-3">
+    <a href="{% url 'disciplina_criar' %}" class="btn btn-primary">+ Nova Disciplina</a>
+</div>
+
+{% if disciplinas %}
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Nome</th>
+                    <th>Professor Responsável</th>
+                    <th>Carga Horária</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for disciplina in disciplinas %}
+                <tr>
+                    <td>{{ disciplina.codigo }}</td>
+                    <td>{{ disciplina.nome }}</td>
+                    <td>{{ disciplina.professor_responsavel.get_full_name|default:"-" }}</td>
+                    <td>{{ disciplina.carga_horaria }}h</td>
+                    <td>
+                        <a href="{% url 'disciplina_detalhe' disciplina.pk %}" class="btn btn-sm btn-secondary">Ver</a>
+                        <a href="{% url 'disciplina_editar' disciplina.pk %}" class="btn btn-sm btn-secondary">Editar</a>
+                        <a href="{% url 'disciplina_deletar' disciplina.pk %}" class="btn btn-sm btn-danger">Excluir</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="card">
+        <p class="text-center">Nenhuma disciplina cadastrada.</p>
+    </div>
+{% endif %}
+{% endblock %}

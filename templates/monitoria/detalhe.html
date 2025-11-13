@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ monitoria.titulo }} - Sistema de Monitoria{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'monitoria_lista' %}" class="btn btn-secondary">← Voltar</a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">{{ monitoria.titulo }}</h2>
+        <p style="color: var(--cinza-escuro); margin-top: 0.5rem;">
+            {{ monitoria.disciplina.codigo }} - {{ monitoria.disciplina.nome }}
+        </p>
+    </div>
+    
+    <div style="margin-top: 1rem;">
+        <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Informações</h3>
+        <table style="width: 100%;">
+            <tr>
+                <td style="padding: 0.5rem; font-weight: 500; width: 200px;">Monitor:</td>
+                <td style="padding: 0.5rem;">{{ monitoria.monitor.get_full_name }}</td>
+            </tr>
+            <tr style="background-color: var(--cinza-claro);">
+                <td style="padding: 0.5rem; font-weight: 500;">Data:</td>
+                <td style="padding: 0.5rem;">{{ monitoria.data|date:"d/m/Y (l)" }}</td>
+            </tr>
+            <tr>
+                <td style="padding: 0.5rem; font-weight: 500;">Horário:</td>
+                <td style="padding: 0.5rem;">{{ monitoria.horario_inicio|time:"H:i" }} às {{ monitoria.horario_fim|time:"H:i" }}</td>
+            </tr>
+            <tr style="background-color: var(--cinza-claro);">
+                <td style="padding: 0.5rem; font-weight: 500;">Local:</td>
+                <td style="padding: 0.5rem;">{{ monitoria.local|default:"-" }}</td>
+            </tr>
+            <tr>
+                <td style="padding: 0.5rem; font-weight: 500;">Vagas:</td>
+                <td style="padding: 0.5rem;">
+                    {{ monitoria.get_vagas_ocupadas }} inscritos / {{ monitoria.vagas }} vagas
+                    {% if monitoria.tem_vagas %}
+                        <span class="badge badge-success">{{ monitoria.get_vagas_disponiveis }} disponíveis</span>
+                    {% else %}
+                        <span class="badge badge-danger">Lotada</span>
+                    {% endif %}
+                </td>
+            </tr>
+            <tr style="background-color: var(--cinza-claro);">
+                <td style="padding: 0.5rem; font-weight: 500;">Status:</td>
+                <td style="padding: 0.5rem;">
+                    {% if monitoria.esta_aberta_para_inscricao %}
+                        <span class="badge badge-success">Aberta para inscrições</span>
+                    {% else %}
+                        <span class="badge badge-warning">Fechada</span>
+                    {% endif %}
+                </td>
+            </tr>
+        </table>
+    </div>
+    
+    {% if monitoria.descricao %}
+    <div style="margin-top: 1.5rem;">
+        <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Descrição</h3>
+        <p>{{ monitoria.descricao }}</p>
+    </div>
+    {% endif %}
+    
+    {% if user.is_authenticated %}
+        <div style="margin-top: 2rem;">
+            {% if user.is_aluno %}
+                {% if ja_inscrito %}
+                    <div class="alert alert-info">
+                        ✅ Você já está inscrito nesta monitoria.
+                    </div>
+                    <a href="{% url 'inscricao_minhas' %}" class="btn btn-secondary">Ver minhas inscrições</a>
+                {% elif monitoria.esta_aberta_para_inscricao %}
+                    <a href="{% url 'inscricao_criar' monitoria.pk %}" class="btn btn-success">📝 Inscrever-se</a>
+                {% else %}
+                    <div class="alert alert-warning">
+                        ⚠️ Esta monitoria não está mais aceitando inscrições.
+                    </div>
+                {% endif %}
+            {% endif %}
+            
+            {% if user == monitoria.monitor or user.is_staff or user.is_professor %}
+                <div style="display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap;">
+                    <a href="{% url 'monitoria_presenca' monitoria.pk %}" class="btn btn-success">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;">
+                            <path d="M9 11l3 3L22 4"></path>
+                            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                        </svg>
+                        Lista de Presença
+                    </a>
+                    <a href="{% url 'monitoria_editar' monitoria.pk %}" class="btn btn-primary">Editar</a>
+                    <a href="{% url 'monitoria_deletar' monitoria.pk %}" class="btn btn-danger">Excluir</a>
+                </div>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="alert alert-info" style="margin-top: 2rem;">
+            <a href="{% url 'login' %}">Faça login</a> para se inscrever nesta monitoria.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

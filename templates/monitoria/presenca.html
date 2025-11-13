@@ -1,0 +1,276 @@
+{% extends 'base.html' %}
+
+{% block title %}Presença - {{ monitoria.titulo }} - Sistema de Monitoria{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'monitoria_minhas' %}" class="btn btn-secondary">← Voltar</a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title" style="display: inline-flex; align-items: center; gap: 10px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 11l3 3L22 4"></path>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+            Lista de Presença
+        </h2>
+        <p style="color: var(--cinza-escuro); margin-top: 0.5rem;">
+            {{ monitoria.titulo }} - {{ monitoria.disciplina.codigo }}
+        </p>
+        <p style="color: var(--cinza-medio); font-size: 0.9rem;">
+            {{ monitoria.data|date:"d/m/Y" }} • {{ monitoria.horario_inicio|time:"H:i" }} - {{ monitoria.horario_fim|time:"H:i" }} • {{ monitoria.local }}
+        </p>
+    </div>
+    
+    <div class="presenca-stats">
+        <div class="stat-box stat-presente">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            <div class="stat-info">
+                <div class="stat-number">{{ presentes_count }}</div>
+                <div class="stat-label">Presentes</div>
+            </div>
+        </div>
+        
+        <div class="stat-box stat-total">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <div class="stat-info">
+                <div class="stat-number">{{ total_count }}</div>
+                <div class="stat-label">Inscritos</div>
+            </div>
+        </div>
+        
+        <div class="stat-box stat-percentual">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="1" x2="12" y2="23"></line>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+            <div class="stat-info">
+                <div class="stat-number">{% if total_count > 0 %}{{ presentes_count|mul:100|div:total_count|floatformat:0 }}%{% else %}0%{% endif %}</div>
+                <div class="stat-label">Taxa de Presença</div>
+            </div>
+        </div>
+    </div>
+    
+    {% if inscricoes %}
+        <div class="presenca-lista">
+            {% for inscricao in inscricoes %}
+            <div class="presenca-item {% if inscricao.presente %}presente{% endif %}">
+                <div class="aluno-info">
+                    <div class="aluno-avatar">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </div>
+                    <div class="aluno-detalhes">
+                        <div class="aluno-nome">{{ inscricao.aluno.get_full_name }}</div>
+                        <div class="aluno-username">@{{ inscricao.aluno.username }}</div>
+                    </div>
+                </div>
+                
+                <form method="post" style="margin: 0;">
+                    {% csrf_token %}
+                    <input type="hidden" name="inscricao_id" value="{{ inscricao.id }}">
+                    <button type="submit" class="btn-presenca {% if inscricao.presente %}btn-presente{% else %}btn-ausente{% endif %}">
+                        {% if inscricao.presente %}
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            Presente
+                        {% else %}
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                            Ausente
+                        {% endif %}
+                    </button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            Nenhum aluno inscrito nesta monitoria.
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.presenca-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+
+.stat-box {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+    border: 2px solid rgba(102, 126, 234, 0.1);
+}
+
+.stat-box svg {
+    stroke: #667eea;
+}
+
+.stat-presente svg {
+    stroke: #10b981;
+}
+
+.stat-presente {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(5, 150, 105, 0.05) 100%);
+    border-color: rgba(16, 185, 129, 0.2);
+}
+
+.stat-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.stat-number {
+    font-size: 1.75rem;
+    font-weight: 700;
+    background: var(--gradiente-primario);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.stat-presente .stat-number {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.presenca-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.presenca-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    background: rgba(248, 250, 252, 0.8);
+    border-radius: 12px;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.presenca-item.presente {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(5, 150, 105, 0.08) 100%);
+    border-color: rgba(16, 185, 129, 0.3);
+}
+
+.aluno-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.aluno-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.aluno-avatar svg {
+    stroke: white;
+}
+
+.aluno-detalhes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.aluno-nome {
+    font-weight: 600;
+    font-size: 1rem;
+    color: #1e293b;
+}
+
+.aluno-username {
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+.btn-presenca {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.2rem;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.95rem;
+}
+
+.btn-ausente {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+}
+
+.btn-ausente:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+}
+
+.btn-presente {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+}
+
+.btn-presente:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+}
+
+@media (max-width: 768px) {
+    .presenca-stats {
+        grid-template-columns: 1fr;
+    }
+    
+    .presenca-item {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .aluno-info {
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}

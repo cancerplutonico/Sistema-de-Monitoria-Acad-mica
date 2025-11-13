@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo }} - Sistema de Monitoria{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <div class="card-header">
+        <h2 class="card-title">{{ titulo }}</h2>
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="id_titulo">Título da Monitoria *</label>
+            {{ form.titulo }}
+            {% if form.titulo.errors %}
+                <div class="form-error">{{ form.titulo.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_disciplina">Disciplina *</label>
+            {{ form.disciplina }}
+            {% if form.disciplina.errors %}
+                <div class="form-error">{{ form.disciplina.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_monitor">Monitor *</label>
+            {{ form.monitor }}
+            {% if form.monitor.errors %}
+                <div class="form-error">{{ form.monitor.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_descricao">Descrição</label>
+            {{ form.descricao }}
+            {% if form.descricao.errors %}
+                <div class="form-error">{{ form.descricao.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label for="id_data">Data *</label>
+                {{ form.data }}
+                {% if form.data.errors %}
+                    <div class="form-error">{{ form.data.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_horario_inicio">Horário Início *</label>
+                {{ form.horario_inicio }}
+                {% if form.horario_inicio.errors %}
+                    <div class="form-error">{{ form.horario_inicio.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_horario_fim">Horário Fim *</label>
+                {{ form.horario_fim }}
+                {% if form.horario_fim.errors %}
+                    <div class="form-error">{{ form.horario_fim.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="id_local">Local</label>
+            {{ form.local }}
+            {% if form.local.errors %}
+                <div class="form-error">{{ form.local.errors }}</div>
+            {% endif %}
+            <small style="color: #6B7280;">Sala, laboratório, link online, etc.</small>
+        </div>
+        
+        <div class="form-group">
+            <label for="id_vagas">Vagas Disponíveis *</label>
+            {{ form.vagas }}
+            {% if form.vagas.errors %}
+                <div class="form-error">{{ form.vagas.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                {{ form.ativa }}
+                <label for="id_ativa" style="margin: 0;">Monitoria Ativa (aceita inscrições)</label>
+            </div>
+            {% if form.ativa.errors %}
+                <div class="form-error">{{ form.ativa.errors }}</div>
+            {% endif %}
+        </div>
+        
+        {% if form.non_field_errors %}
+            <div class="alert alert-error">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+        
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary">{{ botao }}</button>
+            <a href="{% url 'monitoria_minhas' %}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

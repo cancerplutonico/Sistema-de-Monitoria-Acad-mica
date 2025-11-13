@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Excluir Disciplina - Sistema de Monitoria{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <div class="card-header">
+        <h2 class="card-title">Confirmar Exclusão</h2>
+    </div>
+    
+    <div class="alert alert-warning">
+        <strong>⚠️ Atenção!</strong> Esta ação não pode ser desfeita.
+    </div>
+    
+    <p>Você tem certeza que deseja excluir a disciplina:</p>
+    <p style="font-weight: 600; font-size: 1.1rem; color: var(--destaque-primario);">
+        {{ disciplina.codigo }} - {{ disciplina.nome }}
+    </p>
+    
+    {% if disciplina.monitorias.count > 0 %}
+    <div class="alert alert-error">
+        <strong>Atenção:</strong> Esta disciplina possui {{ disciplina.monitorias.count }} monitoria(s) cadastrada(s). 
+        Ao excluir a disciplina, todas as monitorias relacionadas também serão excluídas.
+    </div>
+    {% endif %}
+    
+    <form method="post">
+        {% csrf_token %}
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-danger">Sim, excluir</button>
+            <a href="{% url 'disciplina_lista' %}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

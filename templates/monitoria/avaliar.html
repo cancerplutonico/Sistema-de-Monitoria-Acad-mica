@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Avaliar Monitoria{% endblock %}
+{% block content %}
+<div class="card" style="max-width:600px;margin:2rem auto">
+<h2>Avaliar Monitoria</h2>
+<p><strong>{{ monitoria.titulo }}</strong> - {{ monitoria.monitor.get_full_name }}</p>
+<form method="post">{% csrf_token %}
+<div class="avaliacao-estrelas">
+<input type="radio" name="nota" value="5" id="s5"><label for="s5">★</label>
+<input type="radio" name="nota" value="4" id="s4"><label for="s4">★</label>
+<input type="radio" name="nota" value="3" id="s3"><label for="s3">★</label>
+<input type="radio" name="nota" value="2" id="s2"><label for="s2">★</label>
+<input type="radio" name="nota" value="1" id="s1"><label for="s1">★</label>
+</div>
+<div class="form-group"><label>Comentário (opcional)</label>
+<textarea name="comentario" class="form-control" rows="4" placeholder="Como foi sua experiência?"></textarea></div>
+<button type="submit" class="btn btn-primary">Enviar Avaliação</button>
+<a href="{% url 'inscricao_minhas' %}" class="btn btn-secondary">Cancelar</a>
+</form>
+</div>
+<style>
+.avaliacao-estrelas{display:flex;flex-direction:row-reverse;justify-content:center;gap:0.5rem;font-size:3rem;margin:2rem 0}
+.avaliacao-estrelas input{display:none}
+.avaliacao-estrelas label{cursor:pointer;color:#ddd;transition:color 0.2s}
+.avaliacao-estrelas label:hover,.avaliacao-estrelas label:hover ~ label,.avaliacao-estrelas input:checked ~ label{color:#f59e0b}
+</style>
+{% endblock %}

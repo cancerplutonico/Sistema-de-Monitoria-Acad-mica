@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo }} - Sistema de Monitoria{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <div class="card-header">
+        <h2 class="card-title">{{ titulo }}</h2>
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="id_nome">Nome da Disciplina *</label>
+            {{ form.nome }}
+            {% if form.nome.errors %}
+                <div class="form-error">{{ form.nome.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_codigo">Código *</label>
+            {{ form.codigo }}
+            {% if form.codigo.errors %}
+                <div class="form-error">{{ form.codigo.errors }}</div>
+            {% endif %}
+            <small style="color: #6B7280;">Código único da disciplina (ex: MAT101)</small>
+        </div>
+        
+        <div class="form-group">
+            <label for="id_professor_responsavel">Professor Responsável</label>
+            {{ form.professor_responsavel }}
+            {% if form.professor_responsavel.errors %}
+                <div class="form-error">{{ form.professor_responsavel.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_descricao">Descrição</label>
+            {{ form.descricao }}
+            {% if form.descricao.errors %}
+                <div class="form-error">{{ form.descricao.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_carga_horaria">Carga Horária (horas)</label>
+            {{ form.carga_horaria }}
+            {% if form.carga_horaria.errors %}
+                <div class="form-error">{{ form.carga_horaria.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                {{ form.ativa }}
+                <label for="id_ativa" style="margin: 0;">Disciplina Ativa</label>
+            </div>
+            {% if form.ativa.errors %}
+                <div class="form-error">{{ form.ativa.errors }}</div>
+            {% endif %}
+        </div>
+        
+        {% if form.non_field_errors %}
+            <div class="alert alert-error">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+        
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary">{{ botao }}</button>
+            <a href="{% url 'disciplina_lista' %}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

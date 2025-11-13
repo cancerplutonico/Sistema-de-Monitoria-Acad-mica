@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Excluir Monitoria - Sistema de Monitoria{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <div class="card-header">
+        <h2 class="card-title">Confirmar Exclusão</h2>
+    </div>
+    
+    <div class="alert alert-warning">
+        <strong>⚠️ Atenção!</strong> Esta ação não pode ser desfeita.
+    </div>
+    
+    <p>Você tem certeza que deseja excluir a monitoria:</p>
+    <p style="font-weight: 600; font-size: 1.1rem; color: var(--destaque-primario);">
+        {{ monitoria.titulo }}
+    </p>
+    <p style="color: var(--cinza-escuro);">
+        Disciplina: {{ monitoria.disciplina.codigo }} - {{ monitoria.disciplina.nome }}<br>
+        Data: {{ monitoria.data|date:"d/m/Y" }} às {{ monitoria.horario_inicio|time:"H:i" }}
+    </p>
+    
+    {% if monitoria.get_vagas_ocupadas > 0 %}
+    <div class="alert alert-error">
+        <strong>Atenção:</strong> Esta monitoria possui {{ monitoria.get_vagas_ocupadas }} aluno(s) inscrito(s). 
+        Ao excluir a monitoria, todas as inscrições também serão canceladas.
+    </div>
+    {% endif %}
+    
+    <form method="post">
+        {% csrf_token %}
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-danger">Sim, excluir</button>
+            <a href="{% url 'monitoria_minhas' %}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

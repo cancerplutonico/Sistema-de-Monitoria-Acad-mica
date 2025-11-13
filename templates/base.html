@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-br" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sistema de Monitoria Acadêmica{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="{% url 'home' %}">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 8px;">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                    Sistema de Monitoria
+                </a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="{% url 'monitoria_lista' %}">Monitorias</a></li>
+                
+                {% if user.is_authenticated %}
+                    <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                    
+                    {% if user.is_staff or user.is_professor %}
+                        <li><a href="{% url 'disciplina_lista' %}">Disciplinas</a></li>
+                    {% endif %}
+                    
+                    {% if user.is_monitor or user.is_professor or user.is_staff %}
+                        <li><a href="{% url 'monitoria_minhas' %}">Minhas Monitorias</a></li>
+                    {% endif %}
+                    
+                    {% if user.is_aluno %}
+                        <li><a href="{% url 'inscricao_minhas' %}">Minhas Inscrições</a></li>
+                    {% endif %}
+                    
+                    {% if user.is_aluno or user.is_monitor %}
+                        <li>
+                            <a href="{% url 'chat_lista' %}" style="position: relative; display: inline-flex; align-items: center; gap: 6px;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                                </svg>
+                                Chat
+                                {% if mensagens_nao_lidas_total > 0 %}
+                                    <span class="notificacao-badge">{{ mensagens_nao_lidas_total }}</span>
+                                {% endif %}
+                            </a>
+                        </li>
+                    {% endif %}
+                    
+                    <li class="nav-user">
+                        <a href="{% url 'perfil' %}" style="display: inline-flex; align-items: center; gap: 6px;">
+                            {% if user.avatar %}
+                                <img src="{{ user.avatar.url }}" alt="{{ user.get_full_name }}" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid #667eea;">
+                            {% else %}
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                            {% endif %}
+                            {{ user.get_full_name|default:user.username }} ({{ user.get_perfil }})
+                        </a>
+                    </li>
+                    <li>
+                        <form method="post" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-logout">Sair</button>
+                        </form>
+                    </li>
+                {% else %}
+                    <li><a href="{% url 'login' %}" class="btn-login">Entrar</a></li>
+                    <li><a href="{% url 'registro' %}" class="btn-registro">Cadastrar</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="messages-container">
+        <div class="container">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            {% block content %}
+            {% endblock %}
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Sistema de Monitoria Acadêmica. Todos os direitos reservados.</p>
+            <button id="dark-mode-toggle" class="dark-mode-btn" title="Alternar modo escuro">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Onboarding Modal -->
+    {% if user.is_authenticated %}
+    <div id="onboarding-modal" class="onboarding-modal" style="display:none">
+        <div class="onboarding-content">
+            <button class="onboarding-close" onclick="skipOnboarding()">×</button>
+            <div class="onboarding-step" data-step="1">
+                <h2>🎉 Bem-vindo ao Sistema de Monitoria!</h2>
+                <p>Vamos fazer um tour rápido pelas principais funcionalidades</p>
+                <button onclick="nextStep()" class="btn btn-primary">Começar Tour</button>
+                <button onclick="skipOnboarding()" class="btn btn-secondary">Pular</button>
+            </div>
+            <div class="onboarding-step" data-step="2" style="display:none">
+                <h2>📚 Monitorias</h2>
+                <p>Navegue pelas monitorias disponíveis, filtre por disciplina e inscreva-se!</p>
+                <button onclick="nextStep()" class="btn btn-primary">Próximo</button>
+            </div>
+            <div class="onboarding-step" data-step="3" style="display:none">
+                <h2>💬 Chat</h2>
+                <p>Converse diretamente com monitores para tirar dúvidas</p>
+                <button onclick="nextStep()" class="btn btn-primary">Próximo</button>
+            </div>
+            <div class="onboarding-step" data-step="4" style="display:none">
+                <h2>📊 Dashboard</h2>
+                <p>Acompanhe suas estatísticas e monitorias no dashboard</p>
+                <button onclick="finishOnboarding()" class="btn btn-success">Entendi!</button>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <script>
+    // Modo Escuro
+    const darkModeToggle = document.getElementById('dark-mode-toggle');
+    const htmlRoot = document.getElementById('html-root');
+    const isDark = localStorage.getItem('darkMode') === 'true';
+    if(isDark) htmlRoot.classList.add('dark-mode');
+    darkModeToggle?.addEventListener('click', () => {
+        htmlRoot.classList.toggle('dark-mode');
+        localStorage.setItem('darkMode', htmlRoot.classList.contains('dark-mode'));
+    });
+
+    // Onboarding
+    const hasSeenOnboarding = localStorage.getItem('onboardingComplete');
+    if(!hasSeenOnboarding && document.getElementById('onboarding-modal')) {
+        setTimeout(() => document.getElementById('onboarding-modal').style.display = 'flex', 1000);
+    }
+    let currentStep = 1;
+    function nextStep() {
+        document.querySelector(`[data-step="${currentStep}"]`).style.display = 'none';
+        currentStep++;
+        if(document.querySelector(`[data-step="${currentStep}"]`)) {
+            document.querySelector(`[data-step="${currentStep}"]`).style.display = 'block';
+        }
+    }
+    function skipOnboarding() {
+        document.getElementById('onboarding-modal').style.display = 'none';
+        localStorage.setItem('onboardingComplete', 'true');
+    }
+    function finishOnboarding() {
+        skipOnboarding();
+    }
+    </script>
+</body>
+</html>

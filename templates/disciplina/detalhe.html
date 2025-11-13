@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ disciplina.nome }} - Sistema de Monitoria{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'disciplina_lista' %}" class="btn btn-secondary">← Voltar</a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">{{ disciplina.codigo }} - {{ disciplina.nome }}</h2>
+    </div>
+    
+    <div style="margin-top: 1rem;">
+        <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Informações Gerais</h3>
+        <table style="width: 100%;">
+            <tr>
+                <td style="padding: 0.5rem; font-weight: 500; width: 200px;">Código:</td>
+                <td style="padding: 0.5rem;">{{ disciplina.codigo }}</td>
+            </tr>
+            <tr style="background-color: var(--cinza-claro);">
+                <td style="padding: 0.5rem; font-weight: 500;">Professor Responsável:</td>
+                <td style="padding: 0.5rem;">{{ disciplina.professor_responsavel.get_full_name|default:"-" }}</td>
+            </tr>
+            <tr>
+                <td style="padding: 0.5rem; font-weight: 500;">Carga Horária:</td>
+                <td style="padding: 0.5rem;">{{ disciplina.carga_horaria|default:"-" }} horas</td>
+            </tr>
+            <tr style="background-color: var(--cinza-claro);">
+                <td style="padding: 0.5rem; font-weight: 500;">Status:</td>
+                <td style="padding: 0.5rem;">
+                    {% if disciplina.ativa %}
+                        <span class="badge badge-success">Ativa</span>
+                    {% else %}
+                        <span class="badge badge-danger">Inativa</span>
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td style="padding: 0.5rem; font-weight: 500;">Criada em:</td>
+                <td style="padding: 0.5rem;">{{ disciplina.criada_em|date:"d/m/Y H:i" }}</td>
+            </tr>
+        </table>
+    </div>
+    
+    {% if disciplina.descricao %}
+    <div style="margin-top: 1.5rem;">
+        <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Descrição</h3>
+        <p>{{ disciplina.descricao }}</p>
+    </div>
+    {% endif %}
+    
+    <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+        <a href="{% url 'disciplina_editar' disciplina.pk %}" class="btn btn-primary">Editar</a>
+        <a href="{% url 'disciplina_deletar' disciplina.pk %}" class="btn btn-danger">Excluir</a>
+    </div>
+</div>
+
+{% if monitorias %}
+<div class="card mt-3">
+    <h3 style="font-size: 1.25rem; margin-bottom: 1rem;">Monitorias desta Disciplina</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Título</th>
+                <th>Monitor</th>
+                <th>Data</th>
+                <th>Horário</th>
+                <th>Vagas</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for monitoria in monitorias %}
+            <tr>
+                <td>{{ monitoria.titulo }}</td>
+                <td>{{ monitoria.monitor.get_full_name }}</td>
+                <td>{{ monitoria.data|date:"d/m/Y" }}</td>
+                <td>{{ monitoria.horario_inicio|time:"H:i" }} - {{ monitoria.horario_fim|time:"H:i" }}</td>
+                <td>{{ monitoria.get_vagas_ocupadas }}/{{ monitoria.vagas }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

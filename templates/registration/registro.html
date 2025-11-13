@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Cadastro - Sistema de Monitoria{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <h1 class="auth-title">Criar Conta</h1>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="id_username">Usuário:</label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <div class="form-error">{{ form.username.errors }}</div>
+                {% endif %}
+                <small style="color: #6B7280;">Nome de usuário único. Use apenas letras, números e @/./+/-/_</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="id_email">E-mail:</label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                    <div class="form-error">{{ form.email.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_first_name">Nome:</label>
+                {{ form.first_name }}
+                {% if form.first_name.errors %}
+                    <div class="form-error">{{ form.first_name.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_last_name">Sobrenome:</label>
+                {{ form.last_name }}
+                {% if form.last_name.errors %}
+                    <div class="form-error">{{ form.last_name.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label>Tipo de Usuário:</label>
+                <div class="radio-group">
+                    {% for value, label in form.tipo_usuario.field.choices %}
+                        <div class="radio-option">
+                            <input type="radio" 
+                                   id="id_tipo_usuario_{{ forloop.counter }}" 
+                                   name="tipo_usuario" 
+                                   value="{{ value }}"
+                                   {% if forloop.first %}checked{% endif %}
+                                   class="form-check-input">
+                            <label for="id_tipo_usuario_{{ forloop.counter }}" class="radio-label">
+                                <span class="radio-icon">
+                                    {% if value == 'aluno' %}
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                                            <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                                        </svg>
+                                    {% elif value == 'monitor' %}
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                                            <circle cx="9" cy="7" r="4"></circle>
+                                            <polyline points="16 11 18 13 22 9"></polyline>
+                                        </svg>
+                                    {% else %}
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                            <circle cx="9" cy="7" r="4"></circle>
+                                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                        </svg>
+                                    {% endif %}
+                                </span>
+                                {{ label }}
+                            </label>
+                        </div>
+                    {% endfor %}
+                </div>
+                {% if form.tipo_usuario.errors %}
+                    <div class="form-error">{{ form.tipo_usuario.errors }}</div>
+                {% endif %}
+                <small style="color: #6B7280;">Selecione se você é aluno, monitor ou professor</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="id_password1">Senha:</label>
+                {{ form.password1 }}
+                {% if form.password1.errors %}
+                    <div class="form-error">{{ form.password1.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_password2">Confirmar Senha:</label>
+                {{ form.password2 }}
+                {% if form.password2.errors %}
+                    <div class="form-error">{{ form.password2.errors }}</div>
+                {% endif %}
+            </div>
+            
+            {% if form.non_field_errors %}
+                <div class="alert alert-error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Cadastrar</button>
+        </form>
+        
+        <div class="auth-links">
+            <p>Já tem uma conta? <a href="{% url 'login' %}">Faça login aqui</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

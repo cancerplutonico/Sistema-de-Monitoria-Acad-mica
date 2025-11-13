@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+
+{% block title %}Minhas Conversas - Sistema de Monitoria{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title" style="display: inline-flex; align-items: center; gap: 10px;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            Minhas Conversas
+        </h1>
+    </div>
+    
+    {% if user.is_aluno and not user.is_monitor %}
+    <div style="margin-bottom: 1.5rem;">
+        <a href="{% url 'chat_nova_conversa' %}" class="btn btn-primary">+ Nova Conversa com Monitor</a>
+    </div>
+    {% endif %}
+    
+    {% if conversas %}
+        <div class="conversas-lista">
+            {% for conversa in conversas %}
+            <a href="{% url 'chat_conversa' conversa.id %}" class="conversa-item">
+                <div class="conversa-info">
+                    <div class="conversa-participante">
+                        <strong style="display: inline-flex; align-items: center; gap: 8px;">
+                            {% if user.is_aluno %}
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="9" cy="7" r="4"></circle>
+                                    <polyline points="16 11 18 13 22 9"></polyline>
+                                </svg>
+                                {{ conversa.monitor.get_full_name }}
+                            {% else %}
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                                {{ conversa.aluno.get_full_name }}
+                            {% endif %}
+                        </strong>
+                    </div>
+                    
+                    {% with ultima=conversa.ultima_mensagem %}
+                        {% if ultima %}
+                        <div class="conversa-preview">
+                            <span class="preview-remetente">
+                                {% if ultima.remetente == user %}Você{% else %}{{ ultima.remetente.first_name }}{% endif %}:
+                            </span>
+                            {{ ultima.conteudo|truncatewords:10 }}
+                        </div>
+                        <div class="conversa-data">
+                            {{ ultima.enviada_em|date:"d/m/Y H:i" }}
+                        </div>
+                        {% endif %}
+                    {% endwith %}
+                </div>
+                
+                {% with nao_lidas=conversa.nao_lidas %}
+                    {% if nao_lidas > 0 %}
+                    <span class="badge badge-danger">{{ nao_lidas }}</span>
+                    {% endif %}
+                {% endwith %}
+            </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <p>Você ainda não tem conversas.</p>
+            {% if user.is_aluno and not user.is_monitor %}
+                <p>Clique em "Nova Conversa com Monitor" para iniciar um chat com um monitor.</p>
+            {% elif user.is_monitor %}
+                <p>💡 <strong>Como monitor:</strong> Você receberá conversas quando os alunos iniciarem um chat com você. Monitores não podem iniciar conversas, apenas responder.</p>
+            {% else %}
+                <p>Aguarde um aluno iniciar uma conversa com você.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.conversas-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.conversa-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 12px;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.conversa-item:hover {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: #667eea;
+    transform: translateX(5px);
+}
+
+.conversa-info {
+    flex: 1;
+}
+
+.conversa-participante {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+}
+
+.conversa-preview {
+    color: #6B7280;
+    font-size: 0.9rem;
+}
+
+.preview-remetente {
+    font-weight: 600;
+    color: #4B5563;
+}
+
+.conversa-data {
+    font-size: 0.8rem;
+    color: #9CA3AF;
+    margin-top: 0.25rem;
+}
+
+.badge {
+    padding: 0.35rem 0.75rem;
+    border-radius: 50%;
+    font-size: 0.85rem;
+    font-weight: 700;
+    min-width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.badge-danger {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    animation: pulseConversation 2s infinite;
+}
+
+@keyframes pulseConversation {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+    50% {
+        transform: scale(1.05);
+        box-shadow: 0 6px 16px rgba(239, 68, 68, 0.5);
+    }
+}
+</style>
+{% endblock %}
